@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>MJB LockScreen Karakter</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{height:100vh;overflow:hidden;background:#111;color:#fff}
+#bg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover}
+#shade{position:fixed;inset:0;background:linear-gradient(rgba(0,0,0,.35),transparent 40%,transparent 60%,rgba(0,0,0,.55))}
+#ui{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:48px 20px 34px;transition:transform .5s,opacity .5s}
+#date{font-size:17px;font-weight:700;text-shadow:0 2px 10px #000}
+#clock{font-size:82px;font-weight:900;line-height:1;text-shadow:0 4px 18px #000}
+#logo{margin-top:10px;font-weight:900;letter-spacing:2px;text-shadow:0 2px 10px #000}
+.sp{flex:1}
+#batCapsule{display:flex;align-items:center;gap:12px;background:rgba(255,126,182,.55);backdrop-filter:blur(8px);border:2px solid rgba(255,255,255,.7);border-radius:999px;padding:14px 20px}
+#batBox{width:92px;height:42px;border:4px solid #fff;border-radius:10px;padding:4px;position:relative}
+#batBox:after{content:"";position:absolute;right:-13px;top:9px;width:7px;height:16px;background:#fff;border-radius:3px}
+#batFill{height:100%;width:50%;background:#fff;border-radius:5px;transition:width .6s}
+#batText{font-size:22px;font-weight:900;text-shadow:0 2px 8px #000}
+#hint{margin-top:18px;font-size:14px;font-weight:700;opacity:.95;text-shadow:0 2px 8px #000;animation:up 1.4s infinite}
+@keyframes up{50%{transform:translateY(-7px)}}
+#pick{position:fixed;top:14px;right:14px;z-index:5;background:rgba(0,0,0,.55);color:#fff;border:1px solid #fff;border-radius:999px;padding:9px 13px;font-weight:700}
+input{display:none}
+</style></head><body>
+<img id="bg"><div id="shade"></div>
+<button id="pick">Ganti Karakter</button><input type="file" id="file" accept="image/*">
+<div id="ui">
+<div id="date">-</div><div id="clock">00:00</div><div id="logo">MJB REBORN</div>
+<div class="sp"></div>
+<div id="batCapsule"><div id="batBox"><div id="batFill"></div></div><div id="batText">Baterai --%</div></div>
+<div id="hint">Geser ke atas buat buka</div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const saved=localStorage.getItem('mjb_char'); if(saved)$('bg').src=saved;
+$('pick').onclick=e=>{e.stopPropagation();$('file').click()};
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$('bg').src=r.result;try{localStorage.setItem('mjb_char',r.result)}catch(_){}};r.readAsDataURL(f)};
+function tick(){const d=new Date();$('clock').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+$('date').textContent=d.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
+tick();setInterval(tick,1000);
+async function bat(){try{const b=await navigator.getBattery();const upd=()=>{const p=Math.round(b.level*100);$('batFill').style.width=p+'%';
+$('batFill').style.background=p<=20?'#ff4757':p<=50?'#ffa502':'#ffffff';
+$('batText').textContent='Baterai '+p+'%'+(b.charging?' • Mengisi':'')};upd();b.onlevelchange=upd;b.onchargingchange=upd;}
+catch(e){$('batText').textContent='Baterai tidak terbaca di browser ini'}}
+bat();
+let y0=null;addEventListener('touchstart',e=>y0=e.touches[0].clientY);
+addEventListener('touchend',e=>{if(y0!==null&&y0-e.changedTouches[0].clientY>90){$('ui').style.transform='translateY(-110%)';$('ui').style.opacity='0';
+setTimeout(()=>{$('ui').style.transform='';$('ui').style.opacity=''},1800)}y0=null});
+</script></body></html>
